@@ -1,28 +1,28 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matter Timeline — Shivam Sharma Demo</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#f7f1e5;color:#211a13}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#FAFAF7;color:#101418}
 header{padding:28px 5vw 10px}h1{font-weight:400;font-size:clamp(30px,5vw,54px);margin:0}
-.sub{font-family:system-ui,sans-serif;color:#6b5d4f;margin-top:8px}
+.sub{font-family:system-ui,sans-serif;color:#5B6470;margin-top:8px}
 main{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px 5vw 40px}
 @media(max-width:800px){main{grid-template-columns:1fr}}
-.card{background:#fffdf8;border:1px solid #e2d5bd;border-radius:16px;padding:20px}
-label{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d4b}
-input,textarea,select{width:100%;padding:11px;margin:6px 0 14px;border:1px solid #d8c8a8;border-radius:10px;background:#fff;font:15px system-ui}
-button{background:#9a3f26;color:#fff;border:0;padding:12px 18px;border-radius:999px;font:600 15px system-ui;cursor:pointer}
-button.ghost{background:#fff;color:#9a3f26;border:1px solid #9a3f26}
+.card{background:#FFFFFF;border:1px solid #E4E6E8;border-radius:10px;padding:20px}
+label{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0E4D3C}
+input,textarea,select{width:100%;padding:11px;margin:6px 0 14px;border:1px solid #E4E6E8;border-radius:10px;background:#fff;font:15px system-ui}
+button{background:#0E4D3C;color:#fff;border:0;padding:12px 18px;border-radius:999px;font:600 15px system-ui;cursor:pointer}
+button.ghost{background:#fff;color:#0E4D3C;border:1px solid #0E4D3C}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.stat{background:#211a13;color:#f7f1e5;border-radius:14px;padding:14px 18px;font-family:system-ui}
+.stat{background:#101418;color:#FAFAF7;border-radius:14px;padding:14px 18px;font-family:system-ui}
 .stat b{font-size:24px;display:block}
-.event{border-left:3px solid #9a3f26;padding:4px 0 4px 18px;margin:0 0 20px;position:relative}
-.event:before{content:"";position:absolute;left:-8px;top:8px;width:13px;height:13px;border-radius:50%;background:#f7f1e5;border:3px solid #9a3f26}
-.date{font-family:system-ui;font-size:13px;color:#9a3f26;font-weight:700}
-.event h3{margin:4px 0;font-weight:400;font-size:22px}.event p{font-family:system-ui;color:#55483a;line-height:1.5}
-.tag{display:inline-block;background:#efe3cb;border-radius:999px;padding:3px 10px;font:12px system-ui}
+.event{border-left:3px solid #0E4D3C;padding:4px 0 4px 18px;margin:0 0 20px;position:relative}
+.event:before{content:"";position:absolute;left:-8px;top:8px;width:13px;height:13px;border-radius:50%;background:#FAFAF7;border:3px solid #0E4D3C}
+.date{font-family:system-ui;font-size:13px;color:#0E4D3C;font-weight:700}
+.event h3{margin:4px 0;font-weight:400;font-size:22px}.event p{font-family:system-ui;color:#5B6470;line-height:1.5}
+.tag{display:inline-block;background:#E7F0EC;border-radius:999px;padding:3px 10px;font:12px system-ui}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
-footer{padding:0 5vw 30px;font-family:system-ui;color:#6b5d4f;font-size:13px}</style></head><body>
+footer{padding:0 5vw 30px;font-family:system-ui;color:#5B6470;font-size:13px}</style></head><body>
 <header><h1>Matter Timeline</h1><p class="sub">Documents in, clean chronology out.
-Demo built by Shivam Sharma for TheMoonDevs Vibe Coder Intern (UI/UX focus).</p></header>
+A clean chronology tool for advocates. Built by Shivam Sharma.</p></header>
 <main><section class="card"><h2 style="font-weight:400;margin-top:0">Add an event</h2>
 <label>Date</label><input type="date" id="date">
 <label>Title</label><input id="title" placeholder="e.g. Legal notice sent">
@@ -30,7 +30,7 @@ Demo built by Shivam Sharma for TheMoonDevs Vibe Coder Intern (UI/UX focus).</p>
 <option>Payment</option><option>Hearing</option><option>Document</option></select>
 <label>Note</label><textarea id="note" rows="3" placeholder="One clear line. Source document name."></textarea>
 <button onclick="addEvent()">Add to timeline</button>
-<p style="font-family:system-ui;font-size:13px;color:#6b5d4f">Add an event, search, export.
+<p style="font-family:system-ui;font-size:13px;color:#5B6470">Add an event, search, export.
 Data stays in your browser.</p></section>
 <section class="card"><div class="stats"><div class="stat"><b id="count">0</b>events</div>
 <div class="stat"><b id="days">-</b>days covered</div></div>
