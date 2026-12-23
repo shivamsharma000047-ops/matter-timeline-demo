@@ -24,9 +24,9 @@
 html{scroll-behavior:smooth;touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;touch-action:manipulation}
 button,a,input,select,textarea,label,summary{touch-action:manipulation}
-a{color:var(--brand);text-decoration:none}
+a{color:var(--brand);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 a:hover{text-decoration:underline}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 16px;min-height:44px;background:var(--primary);color:var(--primary-text);font-weight:700}
+button{min-width:44px;font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 16px;min-height:44px;background:var(--primary);color:var(--primary-text);font-weight:700}
 button:hover{background:var(--brand-dark)}
 button.light{background:var(--card);color:var(--text);border:1px solid var(--line)}
 button.light:hover{background:var(--brand-soft)}
@@ -49,7 +49,7 @@ p{line-height:1.55}
 .small{font-size:14px;color:var(--muted)} .muted{color:var(--muted)}
 .card p,.chat-msg,td{overflow-wrap:anywhere}
 .check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
-.check input{width:20px;height:20px;min-height:20px;margin:0;flex-shrink:0}
+.check input{width:24px;height:24px;min-height:24px;margin:0;flex-shrink:0}
  :focus-visible{outline:3px solid var(--reward);outline-offset:2px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .chips a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
@@ -62,7 +62,7 @@ p{line-height:1.55}
 .ok-text{color:var(--ok);font-weight:700}
 header.top{position:sticky;top:0;z-index:60;background:var(--primary);color:var(--primary-text);box-shadow:var(--shadow)}
 .top-inner{max-width:1240px;margin:auto;display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:60px}
-.logo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:20px;white-space:nowrap}
+.logo{min-height:44px;min-width:44px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:20px;white-space:nowrap}
 .logo:hover{text-decoration:none}
 .logo-mark{width:34px;height:34px;border-radius:10px;background:var(--reward);color:var(--reward-text);display:grid;place-items:center;font-size:18px;font-weight:900}
 .demo-label{background:var(--reward);color:var(--reward-text);font-size:12px;font-weight:800;border-radius:999px;padding:5px 10px;white-space:nowrap}
@@ -97,13 +97,13 @@ main{min-width:0}
 .tabs a.active{background:var(--brand);color:#fff;border-color:var(--brand)}
 .empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:24px 16px;text-align:center;color:var(--muted);background:var(--card)}
 .skeleton{border-radius:var(--radius);background:#e2e8f0;height:120px;margin-bottom:16px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:16px;font-weight:650;box-shadow:0 14px 36px rgba(0,0,0,.3);z-index:120;max-width:min(92vw,520px);text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#12302B;color:#FFFFFF;border:1px solid #FFFFFF;border-radius:12px;padding:16px;font-weight:650;box-shadow:0 14px 36px rgba(0,0,0,.3);z-index:120;max-width:min(92vw,520px);text-align:center}
 .chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
 .chart .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .chart .bar{width:100%;max-width:42px;background:var(--brand);border-radius:7px 7px 0 0;min-height:4px}
 .chart .bar-label{font-size:12px;color:var(--muted)}
 details.faq{border:1px solid var(--line);border-radius:16px;padding:8px 16px;margin-bottom:8px;background:var(--card)}
-details.faq summary{cursor:pointer;font-weight:750;padding:8px 0;min-height:44px;display:flex;align-items:center}
+details.faq summary{min-width:44px;cursor:pointer;font-weight:750;padding:8px 0;min-height:44px;display:flex;align-items:center}
 .chat-box{height:320px;overflow-y:auto;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--background);margin-bottom:16px}
 .chat-msg{max-width:82%;padding:8px 16px;border-radius:16px;margin-bottom:8px;line-height:1.45}
 .chat-msg.me{background:var(--brand-soft);margin-left:auto}
@@ -150,7 +150,7 @@ th{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.04
   .demo-label{display:none} /* label still shows on login page and footer */
 }
 .mt-8{margin-top:8px}.mt-16{margin-top:16px}.full{width:100%}.flat{box-shadow:none}.pad-8{padding:8px}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:8px 16px;z-index:300;font-weight:700}
+.skip-link{min-height:44px;min-width:44px;align-items:center;position:absolute;left:-9999px;top:0;background:var(--card);color:var(--ink);padding:8px 16px;z-index:300;font-weight:700}
 .skip-link:focus{left:8px;top:8px}
 main:focus{outline:none}
 .earn-row{display:flex;gap:16px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:8px;box-shadow:var(--shadow)}

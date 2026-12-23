@@ -9,7 +9,7 @@ if(!Object.assign){Object.assign=function(t){for(var i=1;i<arguments.length;i++)
    ============================================================ */
 var STORE_KEY = "earnnest_demo_v1";
 var DEMO_USER = "u1";
-var MIN_REDEEM = 300;
+var MIN_REDEEM = 100;
 
 function uid(prefix){ return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function todayKey(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -104,10 +104,12 @@ var storage = {
   set:function(k,v){ memoryStore[k]=v; try{ localStorage.setItem(k,v); }catch(e){} }
 };
 var state = loadState();
-function loadState(){
+var lastStoredRaw = null;
+try{ lastStoredRaw = storage.get(STORE_KEY); }catch(e){}
+function loadState(rawOverride){
   var seed = seedState();
   try{
-    var raw = storage.get(STORE_KEY);
+    var raw = (rawOverride !== undefined) ? rawOverride : storage.get(STORE_KEY);
     if(raw){
       var parsed = JSON.parse(raw);
       if(parsed && typeof parsed === "object"){
@@ -126,7 +128,22 @@ function loadState(){
   return seed;
 }
 function saveState(){
-  storage.set(STORE_KEY, JSON.stringify(state));
+  var raw = JSON.stringify(state);
+  lastStoredRaw = raw;
+  storage.set(STORE_KEY, raw);
+}
+/* Two-tab safety: re-read the latest saved state before every change so a
+   stale tab never overwrites newer approvals/credits from another tab.
+   Merges into the same state object to keep in-flight timers valid. */
+function refreshStateFromStorage(){
+  var raw = null;
+  try{ raw = storage.get(STORE_KEY); }catch(e){}
+  if(!raw || raw === lastStoredRaw) return false;
+  var fresh = loadState(raw);
+  Object.keys(state).forEach(function(k){ delete state[k]; });
+  Object.keys(fresh).forEach(function(k){ state[k] = fresh[k]; });
+  lastStoredRaw = raw;
+  return true;
 }
 function resetDemo(){
   state = seedState();
@@ -156,6 +173,7 @@ function findTask(id){ return state.tasks.filter(function(t){return t.id===id;})
 
 /* Task: submit proof -> Pending. Admin approve -> credit once. */
 function submitTask(taskId, proof){
+  refreshStateFromStorage();
   var task = findTask(taskId);
   if(!task) return {ok:false,error:"Task not found."};
   if(task.spots <= 0) return {ok:false,error:"This task is full. No spots are left."};
@@ -169,6 +187,7 @@ function submitTask(taskId, proof){
   return {ok:true,submission:sub};
 }
 function approveSubmission(id){
+  refreshStateFromStorage();
   var sub = state.submissions.filter(function(s){return s.id===id;})[0];
   if(!sub) return {ok:false,error:"Submission not found."};
   if(sub.status === "approved") return {ok:false,error:"Already approved. Credit was given once."};
@@ -182,6 +201,7 @@ function approveSubmission(id){
   return {ok:true};
 }
 function rejectSubmission(id, reason){
+  refreshStateFromStorage();
   var sub = state.submissions.filter(function(s){return s.id===id;})[0];
   if(!sub) return {ok:false,error:"Submission not found."};
   if(sub.status !== "pending") return {ok:false,error:"Only pending submissions can be rejected."};
@@ -194,8 +214,10 @@ function rejectSubmission(id, reason){
 
 /* Redeem: hold points at request. Approve -> Paid (demo). Reject -> refund once. */
 function requestRedeem(points, method){
-  points = Math.round(Number(points));
-  if(!isFinite(points) || points < MIN_REDEEM) return {ok:false,error:"Enter at least " + MIN_REDEEM + " points to redeem. Your balance is " + balance() + " pts."};
+  refreshStateFromStorage();
+  points = Number(points);
+  if(!Number.isInteger(points)) return {ok:false,error:"Enter whole points only, with no decimal part. Your typed value is still in the box."};
+  if(points < MIN_REDEEM) return {ok:false,error:"Enter at least " + MIN_REDEEM + " points to redeem. Your balance is " + balance() + " pts."};
   if(points > balance()) return {ok:false,error:"Not enough balance for " + points + " pts. Your balance is " + balance() + " pts — earn more or redeem fewer points."};
   if(!method) return {ok:false,error:"Please choose a payout method."};
   var red = {id:uid("red"),points:points,method:method,status:"pending",date:new Date().toISOString()};
@@ -206,6 +228,7 @@ function requestRedeem(points, method){
   return {ok:true,redemption:red};
 }
 function approveRedemption(id){
+  refreshStateFromStorage();
   var red = state.redemptions.filter(function(r){return r.id===id;})[0];
   if(!red) return {ok:false,error:"Redemption not found."};
   if(red.status !== "pending") return {ok:false,error:"Only pending redemptions can be approved."};
@@ -216,6 +239,7 @@ function approveRedemption(id){
   return {ok:true};
 }
 function rejectRedemption(id){
+  refreshStateFromStorage();
   var red = state.redemptions.filter(function(r){return r.id===id;})[0];
   if(!red) return {ok:false,error:"Redemption not found."};
   if(red.status !== "pending") return {ok:false,error:"Only pending redemptions can be rejected. Refund is given once."};
@@ -228,6 +252,7 @@ function rejectRedemption(id){
 
 /* Streak: one claim per calendar day. */
 function claimStreak(){
+  refreshStateFromStorage();
   var today = todayKey();
   if(state.streak.lastClaim === today) return {ok:false,error:"Already claimed today. Come back tomorrow."};
   var yesterday = todayKey(new Date(Date.now() - 86400000));
@@ -241,6 +266,7 @@ function claimStreak(){
 
 /* Clicks: simulated, with cooldown. */
 function claimClick(id){
+  refreshStateFromStorage();
   var click = state.clicks.filter(function(c){return c.id===id;})[0];
   if(!click) return {ok:false,error:"Click offer not found."};
   var last = state.clickClaims[id];
@@ -267,6 +293,7 @@ function simulatedDoneMap(kind){
     : kind==="video" ? state.videoDone : state.offerDone;
 }
 function completeSimulated(kind, id){
+  refreshStateFromStorage();
   var list = simulatedList(kind);
   if(!list) return {ok:false,error:"Unknown offer type."};
   var item = list.filter(function(x){return x.id===id;})[0];
@@ -304,6 +331,7 @@ function bonusList(){
   });
 }
 function claimBonus(id){
+  refreshStateFromStorage();
   var bonus = bonusList().filter(function(b){return b.id===id;})[0];
   if(!bonus) return {ok:false,error:"Bonus not found."};
   if(bonus.claimed) return {ok:false,error:"Already claimed. Credit was given once."};
@@ -316,6 +344,7 @@ function claimBonus(id){
 
 /* Advertise: create campaign -> admin approval -> appears in Tasks. */
 function createCampaign(data){
+  refreshStateFromStorage();
   if(!data.title || data.title.trim().length < 5) return {ok:false,error:"Campaign title needs at least 5 characters."};
   var reward = Math.round(Number(data.reward));
   if(!reward || reward < 10 || reward > 5000) return {ok:false,error:"Reward must be between 10 and 5000 points."};
@@ -330,6 +359,7 @@ function createCampaign(data){
   return {ok:true,campaign:camp};
 }
 function approveCampaign(id){
+  refreshStateFromStorage();
   var camp = state.campaigns.filter(function(c){return c.id===id;})[0];
   if(!camp) return {ok:false,error:"Campaign not found."};
   if(camp.status !== "pending") return {ok:false,error:"Only pending campaigns can be approved."};
@@ -340,6 +370,7 @@ function approveCampaign(id){
   return {ok:true};
 }
 function rejectCampaign(id){
+  refreshStateFromStorage();
   var camp = state.campaigns.filter(function(c){return c.id===id;})[0];
   if(!camp) return {ok:false,error:"Campaign not found."};
   if(camp.status !== "pending") return {ok:false,error:"Only pending campaigns can be rejected."};
@@ -989,6 +1020,7 @@ function go(hash){ if(location.hash === hash) render(); else location.hash = has
 
 /* ---------- Actions and forms ---------- */
 function loginAs(role, name, email){
+  refreshStateFromStorage();
   state.session = {role:role, name:name, email:email};
   if(role === "user"){ state.profile.name = name; state.profile.email = email; }
   saveState();
@@ -1019,6 +1051,7 @@ function handleAction(action, el){
   if(action === "login-user") loginAs("user","Demo User","demo@example.com");
   else if(action === "login-admin") loginAs("admin","Demo Admin","admin@example.com");
   else if(action === "logout"){
+    refreshStateFromStorage();
     state.session = null; saveState(); toast("Logged out."); go("#/login");
   }
   else if(action === "reset"){
@@ -1115,10 +1148,12 @@ function handleAction(action, el){
     render();
   }
   else if(action === "notif-read-all"){
+    refreshStateFromStorage();
     (state.notifications||[]).forEach(function(n){ n.read = true; });
     saveState(); toast("All notifications marked as read."); render();
   }
   else if(action === "notif-open"){
+    refreshStateFromStorage();
     var note = (state.notifications||[]).filter(function(n){return n.id===id;})[0];
     if(note) note.read = true;
     saveState();
@@ -1177,11 +1212,13 @@ function handleForm(form){
   else if(form.id === "chatForm"){
     var text = field(form,"text").trim();
     if(!text) return setErr("chatErr","Write a message first.");
+    refreshStateFromStorage();
     state.chat.push({id:uid("msg"),from:"me",name:state.session.name,text:text,date:new Date().toISOString()});
     saveState(); render();
     var chatState = state;
     setTimeout(function(){
       if(state !== chatState) return; /* demo was reset meanwhile */
+      refreshStateFromStorage();
       state.chat.push({id:uid("msg"),from:"other",name:"NestHelper",
         text:"Thanks for the demo message. This chat is local only — nothing was sent to a server.",
         date:new Date().toISOString()});
@@ -1193,6 +1230,7 @@ function handleForm(form){
     var subject = field(form,"subject").trim(), details = field(form,"details").trim();
     if(subject.length < 4) return setErr("ticketErr","Subject needs at least 4 characters.");
     if(details.length < 10) return setErr("ticketErr","Details need at least 10 characters.");
+    refreshStateFromStorage();
     state.tickets.unshift({id:uid("ticket"),subject:subject,category:field(form,"category"),
       details:details,status:"pending",date:new Date().toISOString()});
     saveState(); toast("Support ticket created (demo)."); render();
@@ -1202,6 +1240,7 @@ function handleForm(form){
     if(sName.length < 2) return setErr("settingsErr","Please enter your name.");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sEmail)) return setErr("settingsErr","Please enter a valid email address.");
     if(payout && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payout)) return setErr("settingsErr","Payout email is not valid.");
+    refreshStateFromStorage();
     state.profile = {name:sName,email:sEmail,payoutEmail:payout,
       notify:document.getElementById("stNotify").checked};
     if(state.session && state.session.role === "user"){ state.session.name = sName; state.session.email = sEmail; }
@@ -1232,6 +1271,13 @@ document.addEventListener("touchend", function(ev){
   }
 }, {passive:false});
 document.addEventListener("click", function(ev){
+  var skip = ev.target.closest ? ev.target.closest(".skip-link") : null;
+  if(skip){
+    ev.preventDefault();
+    var mainEl = document.getElementById("app");
+    if(mainEl) mainEl.focus();
+    return;
+  }
   var confirmBtn = ev.target.closest ? ev.target.closest("[data-confirm]") : null;
   if(confirmBtn){
     var onYes = pendingConfirm;
@@ -1292,7 +1338,19 @@ document.addEventListener("submit", function(ev){
     }, 900);
   }
 });
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", function(){
+  if(location.hash === "#app"){
+    var mainEl = document.getElementById("app");
+    if(mainEl) mainEl.focus();
+    return;
+  }
+  render();
+});
+/* Another tab saved newer data: reload it and refresh the open screen. */
+window.addEventListener("storage", function(ev){
+  if(ev.key !== STORE_KEY) return;
+  if(refreshStateFromStorage()) render();
+});
 
 /* Exposed for automated testing of the demo logic. */
 window.EarnNestDemo = {
@@ -1302,7 +1360,7 @@ window.EarnNestDemo = {
   claimStreak:claimStreak, claimClick:claimClick, completeSimulated:completeSimulated,
   createCampaign:createCampaign, approveCampaign:approveCampaign, rejectCampaign:rejectCampaign,
   claimBonus:claimBonus, bonusList:bonusList, PAGES:PAGES, NAV:NAV,
-  resetDemo:resetDemo,
+  resetDemo:resetDemo, refreshStateFromStorage:refreshStateFromStorage,
   getState:function(){ return state; }
 };
 
