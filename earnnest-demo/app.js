@@ -387,14 +387,6 @@ function renderChrome(route){
   var unread = (state.notifications||[]).filter(function(n){return !n.read;}).length;
   var visibleNav = NAV.filter(function(n){ return n[0] !== "admin" || isAdmin(); })
     .map(function(n){ return n[0]==="notifications" && unread ? [n[0], n[1] + " (" + unread + ")"] : n; });
-  var top = document.getElementById("topNav");
-  if(top){
-    top.innerHTML = isLoggedIn()
-      ? '<div class="topnav-inner">' + visibleNav.map(function(n){
-          return '<a href="#/' + n[0] + '" class="' + (route===n[0]?"active":"") + '">' + n[1] + '</a>';
-        }).join("") + '</div>'
-      : '<div class="topnav-inner"><a href="#/login">Login / Sign Up</a><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a></div>';
-  }
   var side = document.getElementById("sidebar");
   if(side){
     if(isLoggedIn()){
@@ -418,12 +410,12 @@ function renderChrome(route){
   var menu = document.getElementById("dotsMenu");
   if(menu){
     menu.innerHTML = isLoggedIn()
-      ? '<a href="#/dashboard">Dashboard</a><a href="#/tasks">Tasks</a><a href="#/redeem">Redeem / Wallet</a>' +
-        '<a href="#/settings">Settings</a><a href="#/support">Support</a><a href="#/faq">FAQ</a>' +
+      ? visibleNav.map(function(n){ return '<a href="#/' + n[0] + '" class="' + (route===n[0]?"active":"") + '">' + n[1] + '</a>'; }).join("") +
+        '<a href="#/submissions">My Submissions</a>' +
         '<a href="#/terms">Terms of Use</a><a href="#/privacy">Privacy Policy</a>' +
         '<button type="button" data-action="reset">Reset demo</button>' +
         '<button type="button" data-action="logout">Log out</button>'
-      : '<a href="#/login">Log in</a><a href="#/faq">FAQ</a>' +
+      : '<a href="#/login">Login / Sign Up</a><a href="#/faq">FAQ</a>' +
         '<a href="#/terms">Terms of Use</a><a href="#/privacy">Privacy Policy</a>' +
         '<button type="button" data-action="reset">Reset demo</button>';
   }

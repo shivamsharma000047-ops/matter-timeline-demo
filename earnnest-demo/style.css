@@ -58,13 +58,8 @@ header.top{position:sticky;top:0;z-index:60;background:var(--brand-dark);color:#
 .balance-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-weight:800;white-space:nowrap;min-height:44px;display:flex;align-items:center}
 .icon-btn{background:transparent;color:#fff;font-size:28px;line-height:1;padding:0;min-width:48px;min-height:48px;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 48px;position:relative;z-index:95;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .icon-btn:hover,.icon-btn:active{background:rgba(255,255,255,.18)}
-nav.topnav{background:#fff;border-bottom:1px solid var(--line)}
-.topnav-inner{max-width:1240px;margin:auto;display:flex;gap:2px;padding:8px;overflow-x:auto;scrollbar-width:thin}
-.topnav a{color:var(--ink);font-weight:650;font-size:14px;padding:8px 16px;border-radius:8px;white-space:nowrap;min-height:44px;display:flex;align-items:center}
-.topnav a:hover{background:var(--brand-soft);text-decoration:none}
-.topnav a.active{background:var(--brand-soft);color:var(--brand-dark)}
 .menu-wrap{position:relative;flex:0 0 auto;z-index:96}
-.dots-menu{position:absolute;right:0;top:54px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(23,32,43,.2);min-width:min(240px,86vw);padding:8px;z-index:200}
+.dots-menu{position:absolute;right:0;top:54px;max-height:calc(100vh - 70px);overflow-y:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(23,32,43,.2);min-width:min(240px,86vw);padding:8px;z-index:200}
 .dots-menu a,.dots-menu button{display:flex;align-items:center;width:100%;text-align:left;background:#fff;color:var(--ink);font-weight:600;padding:8px 16px;border-radius:8px;min-height:44px}
 .dots-menu a:hover,.dots-menu button:hover{background:#f1f5f9;text-decoration:none}
 .layout{max-width:1240px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;padding:16px 16px 32px}
