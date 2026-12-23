@@ -387,30 +387,11 @@ function renderChrome(route){
   var unread = (state.notifications||[]).filter(function(n){return !n.read;}).length;
   var visibleNav = NAV.filter(function(n){ return n[0] !== "admin" || isAdmin(); })
     .map(function(n){ return n[0]==="notifications" && unread ? [n[0], n[1] + " (" + unread + ")"] : n; });
-  var side = document.getElementById("sidebar");
-  if(side){
-    if(isLoggedIn()){
-      side.innerHTML =
-        '<button type="button" class="light side-close" data-action="close-menus">Close menu</button>' +
-        '<div class="side-title">' + esc(state.session.name) + ' (' + esc(state.session.role) + ')</div>' +
-        visibleNav.map(function(n){
-          return '<a href="#/' + n[0] + '" class="' + (route===n[0]?"active":"") + '">' + n[1] + '</a>';
-        }).join("") +
-        '<div class="side-title">My account</div>' +
-        '<a href="#/submissions" class="' + (route==="submissions"?"active":"") + '">My Submissions</a>' +
-        '<a href="#/redeem">Wallet Ledger</a>' +
-        '<a href="#/terms">Terms of Use</a><a href="#/privacy">Privacy Policy</a>';
-    } else {
-      side.innerHTML = '<button type="button" class="light side-close" data-action="close-menus">Close menu</button>' +
-        '<div class="side-title">EarnNest demo</div>' +
-        '<a href="#/login">Login / Sign Up</a><a href="#/terms">Terms of Use</a><a href="#/privacy">Privacy Policy</a>' +
-        '<p class="small pad-8">Demo only. No real money, accounts or payments.</p>';
-    }
-  }
   var menu = document.getElementById("dotsMenu");
   if(menu){
     menu.innerHTML = isLoggedIn()
-      ? visibleNav.map(function(n){ return '<a href="#/' + n[0] + '" class="' + (route===n[0]?"active":"") + '">' + n[1] + '</a>'; }).join("") +
+      ? '<div class="menu-title">' + esc(state.session.name) + ' (' + esc(state.session.role) + ')</div>' +
+        visibleNav.map(function(n){ return '<a href="#/' + n[0] + '" class="' + (route===n[0]?"active":"") + '">' + n[1] + '</a>'; }).join("") +
         '<a href="#/submissions">My Submissions</a>' +
         '<a href="#/terms">Terms of Use</a><a href="#/privacy">Privacy Policy</a>' +
         '<button type="button" data-action="reset">Reset demo</button>' +
@@ -431,12 +412,6 @@ function closeMenus(){
   if(menu) menu.classList.add("hidden");
   var dots = document.getElementById("dotsBtn");
   if(dots) dots.setAttribute("aria-expanded","false");
-  var burger = document.getElementById("hamburger");
-  if(burger) burger.setAttribute("aria-expanded","false");
-  var side = document.getElementById("sidebar");
-  if(side) side.classList.remove("open");
-  var bd = document.getElementById("backdrop");
-  if(bd) bd.classList.add("hidden");
 }
 var toastTimer = null;
 function toast(msg){
@@ -446,7 +421,10 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ root.innerHTML = ""; }, 3400);
 }
-function badge(status){ return '<span class="badge ' + esc(status) + '">' + esc(status) + '</span>'; }
+function badge(status){
+  var label = String(status).replace(/_/g," ").replace(/\b\w/g,function(c){return c.toUpperCase();});
+  return '<span class="badge ' + esc(status) + '">' + esc(label) + '</span>';
+}
 function emptyState(title, text, linkHref, linkText){
   return '<div class="empty"><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
     (linkHref ? '<a class="btn" href="' + linkHref + '">' + esc(linkText) + '</a>' : '') + '</div>';
@@ -499,29 +477,19 @@ function pageDashboard(){
   }).join("");
   var recent = state.ledger.slice(-5).reverse();
   return pageHead("Dashboard","Your points, progress and recent activity. Demo data only.") +
-    '<div class="grid">' +
-    '<div class="stat-card"><div class="stat-label">Balance</div><div class="big">' + bal + ' pts</div>' +
+    '<section class="card"><div class="stat-label">Balance</div><div class="big">' + bal + ' pts</div>' +
     '<div class="progress"><div style="width:' + pct + '%"></div></div>' +
     '<p class="small">' + (bal >= MIN_REDEEM ? "You can request a demo redeem now." : (MIN_REDEEM-bal) + " pts to reach the " + MIN_REDEEM + " pt redeem minimum.") + '</p>' +
-    '<a class="btn small" href="#/redeem">Redeem / Wallet</a></div>' +
-    '<div class="stat-card"><div class="stat-label">Pending task points</div><div class="big">' + pendingPoints() + ' pts</div>' +
-    '<p class="small">Waiting for admin review.</p><a class="btn small light" href="#/submissions">My Submissions</a></div>' +
-    '<div class="stat-card"><div class="stat-label">Approval rate</div><div class="big">' + (rate===null ? "—" : rate + "%") + '</div>' +
-    '<p class="small">' + (rate===null ? "No reviewed submissions yet." : "Based on reviewed submissions.") + '</p>' +
-    '<a class="btn small light" href="#/tasks">Browse Tasks</a></div>' +
-    '<div class="stat-card"><div class="stat-label">Daily streak</div><div class="big">' + state.streak.count + ' day' + (state.streak.count===1?"":"s") + '</div>' +
-    '<p class="small">' + (state.streak.lastClaim===todayKey() ? "Claimed today." : "Today's claim is ready.") + '</p>' +
-    '<a class="btn small accent" href="#/streak">Daily Streak</a></div>' +
-    '</div>' +
-    '<section class="card mt-16"><h2>Top ways to earn</h2><div class="grid">' +
-    '<div><h3>Tasks</h3><p class="small">' + state.tasks.length + ' tasks, up to ' + Math.max.apply(null,state.tasks.map(function(t){return t.reward;})) + ' pts each.</p><a class="btn small" href="#/tasks">Open Tasks</a></div>' +
-    '<div><h3>Surveys</h3><p class="small">' + state.surveys.length + ' simulated surveys.</p><a class="btn small" href="#/surveys">Open Surveys</a></div>' +
-    '<div><h3>Refer &amp; Earn</h3><p class="small">Share your demo referral link.</p><a class="btn small" href="#/refer">Open Refer</a></div>' +
-    '</div></section>' +
-    '<section class="card"><h2>Points earned — last 7 days</h2><div class="chart">' + chart + '</div></section>' +
-    '<section class="card"><h2>Recent ledger activity</h2>' +
+    '<a class="btn" href="#/tasks">Browse Tasks</a> <a class="btn light" href="#/redeem">Redeem / Wallet</a></section>' +
+    '<section class="card"><h2>Pending</h2><p><strong>' + pendingPoints() + ' pts</strong> waiting for admin review.</p>' +
+    '<p class="small">Approval rate: ' + (rate===null ? "no reviewed submissions yet" : rate + "%") +
+    ' · Daily streak: ' + state.streak.count + ' day' + (state.streak.count===1?"":"s") +
+    (state.streak.lastClaim===todayKey() ? " (claimed today)" : " (today's claim is ready)") + '.</p>' +
+    '<a class="btn light" href="#/submissions">My Submissions</a></section>' +
+    '<section class="card"><h2>Recent activity</h2>' +
     (recent.length ? ledgerTable(recent) : emptyState("No activity yet","Earn points from tasks or surveys and they will appear here.","#/earn","Go to Earn")) +
-    '</section>';
+    '</section>' +
+    '<section class="card"><h2>Points earned — last 7 days</h2><div class="chart">' + chart + '</div></section>';
 }
 
 function ledgerTable(entries){
@@ -1048,8 +1016,7 @@ function closeConfirm(){
 function handleAction(action, el){
   var id = el.getAttribute("data-id");
   var result;
-  if(action === "close-menus"){ closeMenus(); }
-  else if(action === "login-user") loginAs("user","Demo User","demo@example.com");
+  if(action === "login-user") loginAs("user","Demo User","demo@example.com");
   else if(action === "login-admin") loginAs("admin","Demo Admin","admin@example.com");
   else if(action === "logout"){
     state.session = null; saveState(); toast("Logged out."); go("#/login");
@@ -1254,24 +1221,14 @@ function toggleDotsMenu(){
   menu.classList.toggle("hidden");
   dotsBtn.setAttribute("aria-expanded", menu.classList.contains("hidden") ? "false" : "true");
 }
-function toggleSidebar(){
-  var burger = document.getElementById("hamburger");
-  var side = document.getElementById("sidebar");
-  var bd = document.getElementById("backdrop");
-  if(!burger || !side) return;
-  side.classList.toggle("open");
-  burger.setAttribute("aria-expanded", side.classList.contains("open") ? "true" : "false");
-  if(bd) bd.classList.toggle("hidden", !side.classList.contains("open"));
-}
 document.addEventListener("touchend", function(ev){
   var t = ev.target;
   var dotsHit = t && t.closest ? t.closest("#dotsBtn") : null;
-  var burgerHit = t && t.closest ? t.closest("#hamburger") : null;
-  if(dotsHit || burgerHit){
+  if(dotsHit){
     ev.preventDefault();
     ev.stopPropagation();
     lastHeaderTouch = Date.now();
-    if(dotsHit) toggleDotsMenu(); else toggleSidebar();
+    toggleDotsMenu();
   }
 }, {passive:false});
 document.addEventListener("click", function(ev){
@@ -1289,7 +1246,7 @@ document.addEventListener("click", function(ev){
   }
   if(Date.now() - lastHeaderTouch < 700 &&
      ev.target && ev.target.closest &&
-     (ev.target.closest("#dotsBtn") || ev.target.closest("#hamburger"))) return;
+     ev.target.closest("#dotsBtn")) return;
   var dotsBtn = document.getElementById("dotsBtn");
   var menu = document.getElementById("dotsMenu");
   if(ev.target === dotsBtn || (dotsBtn && dotsBtn.contains(ev.target))){
@@ -1302,16 +1259,6 @@ document.addEventListener("click", function(ev){
   }
   if(menu && !menu.contains(ev.target)) menu.classList.add("hidden");
 
-  var burger = document.getElementById("hamburger");
-  if(ev.target === burger || (burger && burger.contains(ev.target))){
-    var side = document.getElementById("sidebar");
-    var bd = document.getElementById("backdrop");
-    if(side) side.classList.toggle("open");
-    burger.setAttribute("aria-expanded", side && side.classList.contains("open") ? "true" : "false");
-    if(bd) bd.classList.toggle("hidden", !(side && side.classList.contains("open")));
-    return;
-  }
-  if(ev.target && ev.target.id === "backdrop"){ closeMenus(); return; }
 
   var actionEl = ev.target.closest ? ev.target.closest("[data-action]") : null;
   if(actionEl){
