@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hang Seng Sentiment Report</title>
+<style>
+body{font-family:Arial,sans-serif;margin:24px;color:#12302B;background:#F4F8F6}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #d5e0da;padding:8px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#0B4F4A;color:#fff}
+.bar{height:8px;background:#e3ece8;margin-top:4px;width:110px}
+.bar span{display:block;height:8px}
+.news{font-size:12px;color:#52665F;max-width:320px}
+.badge{display:inline-block;background:#FFC94A;color:#3A2800;padding:4px 10px;border-radius:12px;font-weight:bold}
+</style></head><body>
+<h1>Hang Seng Sentiment Report</h1>
+<p><span class="badge">SAMPLE DATA - synthetic, not real market/social data</span></p>
+<p>5 assets, last 10 days sentiment + news (live mode without tokens: news only, social=0), sorted by mentions then
+sentiment. Next-day direction is a simple model prediction, not financial advice.</p>
+<table><tr><th>Ticker</th><th>Price</th><th>Mentions</th><th>Sentiment</th>
+<th>Direction n+1</th><th>Predicted price</th><th>Position</th>
+<th>Support / Resistance</th><th>Top headlines</th></tr>
+<tr>
+<td><strong>0700.HK</strong><br>Tencent Holdings</td>
+<td>374.83<br><small>2026-12-22<br>sample</small></td><td>42</td>
+<td>-0.080<div class="bar"><span style="width:7%;background:#52665F"></span></div></td>
+<td style="color:#52665F"><strong>NEUTRAL</strong></td>
+<td>374.23</td><td>NONE</td>
+<td>367.92 / 390.32</td>
+<td class="news">Tencent Holdings weak guidance raises concern, stock falls<br>Tencent Holdings faces pressure as analysts cut outlook on slowdown risk<br>Tencent Holdings faces pressure as analysts cut outlook on slowdown risk</td></tr><tr>
+<td><strong>0005.HK</strong><br>HSBC Holdings</td>
+<td>66.46<br><small>2026-12-22<br>sample</small></td><td>39</td>
+<td>-0.122<div class="bar"><span style="width:12%;background:#B3261E"></span></div></td>
+<td style="color:#B3261E"><strong>DOWN</strong></td>
+<td>66.30</td><td>SHORT (paper)</td>
+<td>65.29 / 67.90</td>
+<td class="news">HSBC Holdings posts strong profit growth as revenue beats estimates<br>HSBC Holdings announces buyback, shares rise on positive momentum<br>HSBC Holdings announces buyback, shares rise on positive momentum</td></tr><tr>
+<td><strong>3690.HK</strong><br>Meituan</td>
+<td>155.23<br><small>2026-12-22<br>sample</small></td><td>39</td>
+<td>-0.036<div class="bar"><span style="width:3%;background:#52665F"></span></div></td>
+<td style="color:#52665F"><strong>NEUTRAL</strong></td>
+<td>155.12</td><td>NONE</td>
+<td>146.54 / 157.09</td>
+<td class="news">Meituan announces buyback, shares rise on positive momentum<br>Meituan posts strong profit growth as revenue beats estimates<br>Meituan faces pressure as analysts cut outlook on slowdown risk</td></tr><tr>
+<td><strong>1299.HK</strong><br>AIA Group</td>
+<td>58.47<br><small>2026-12-22<br>sample</small></td><td>38</td>
+<td>-0.276<div class="bar"><span style="width:27%;background:#B3261E"></span></div></td>
+<td style="color:#B3261E"><strong>DOWN</strong></td>
+<td>58.15</td><td>SHORT (paper)</td>
+<td>57.40 / 61.46</td>
+<td class="news">AIA Group announces buyback, shares rise on positive momentum<br>AIA Group faces pressure as analysts cut outlook on slowdown risk</td></tr><tr>
+<td><strong>9988.HK</strong><br>Alibaba Group</td>
+<td>82.75<br><small>2026-12-22<br>sample</small></td><td>23</td>
+<td>+0.010<div class="bar"><span style="width:1%;background:#52665F"></span></div></td>
+<td style="color:#52665F"><strong>NEUTRAL</strong></td>
+<td>82.77</td><td>NONE</td>
+<td>80.36 / 83.87</td>
+<td class="news">Alibaba Group faces pressure as analysts cut outlook on slowdown risk<br>Alibaba Group posts strong profit growth as revenue beats estimates<br>Alibaba Group posts strong profit growth as revenue beats estimates</td></tr></table>
+<p>Generated 2026-12-23T10:24:42.839791+00:00 UTC. Mode: sample.</p>
+</body></html>

@@ -1,0 +1,6 @@
+ticker,name,current_price,mentions,sentiment_score,direction,predicted_next_price,position,support,resistance,price_date,price_source,news_count,social_count
+0700.HK,Tencent Holdings,374.83,42,-0.0796,NEUTRAL,374.23,NONE,367.92,390.32,2026-12-22,sample,4,38
+0005.HK,HSBC Holdings,66.46,39,-0.1217,DOWN,66.3,SHORT (paper),65.29,67.9,2026-12-22,sample,5,34
+3690.HK,Meituan,155.23,39,-0.036,NEUTRAL,155.12,NONE,146.54,157.09,2026-12-22,sample,3,36
+1299.HK,AIA Group,58.47,38,-0.2756,DOWN,58.15,SHORT (paper),57.4,61.46,2026-12-22,sample,2,36
+9988.HK,Alibaba Group,82.75,23,0.0101,NEUTRAL,82.77,NONE,80.36,83.87,2026-12-22,sample,5,18

@@ -1,0 +1,6 @@
+ticker,name,current_price,mentions,sentiment_score,direction,predicted_next_price,position,support,resistance,price_date,price_source,news_count,social_count
+9988.HK,Alibaba Group,83.85,10,0.1,UP,84.02,LONG (paper),80.3,86.65,2026-12-23,Yahoo Finance,10,0
+3690.HK,Meituan,70.95,10,0.1,UP,71.09,LONG (paper),65.8,73.4,2026-12-23,Yahoo Finance,10,0
+0005.HK,HSBC Holdings,123.0,10,0.0,NEUTRAL,123.0,NONE,115.5,128.3,2026-12-23,Yahoo Finance,10,0
+1299.HK,AIA Group,73.05,10,0.0,NEUTRAL,73.05,NONE,68.0,76.2,2026-12-23,Yahoo Finance,10,0
+0700.HK,Tencent Holdings,360.6,8,0.25,UP,362.4,LONG (paper),337.6,368.0,2026-12-23,Yahoo Finance,8,0
